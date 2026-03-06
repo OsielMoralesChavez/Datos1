@@ -1,0 +1,480 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DataVista | Business Intelligence Dashboard</title>
+    
+    <!-- Fonts & Icons -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css">
+    
+    <!-- CSS Dependencies -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://unpkg.com/aos@2.3.1/dist/aos.css" rel="stylesheet">
+    
+    <style>
+        :root {
+            --navy: #0f172a;
+            --slate: #64748b;
+            --emerald: #10b981;
+            --bg-gray: #f8fafc;
+            --card-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--bg-gray);
+            color: var(--navy);
+            overflow-x: hidden;
+        }
+
+        /* Navbar Style */
+        .navbar {
+            background: white;
+            border-bottom: 1px solid #e2e8f0;
+            padding: 1rem 0;
+        }
+
+        .navbar-brand {
+            font-weight: 700;
+            color: var(--navy);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        /* Hero & Dropzone */
+        .hero-section {
+            padding: 4rem 0;
+            background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+            color: white;
+            border-radius: 0 0 2rem 2rem;
+            margin-bottom: -4rem;
+        }
+
+        .dropzone-container {
+            background: rgba(255, 255, 255, 0.05);
+            border: 2px dashed rgba(255, 255, 255, 0.2);
+            border-radius: 1rem;
+            padding: 3rem;
+            text-align: center;
+            transition: all 0.3s ease;
+            cursor: pointer;
+            backdrop-filter: blur(10px);
+        }
+
+        .dropzone-container:hover {
+            background: rgba(255, 255, 255, 0.1);
+            border-color: var(--emerald);
+        }
+
+        .dropzone-icon {
+            font-size: 3rem;
+            color: var(--emerald);
+            margin-bottom: 1rem;
+        }
+
+        /* KPI Cards */
+        .kpi-card {
+            background: white;
+            border: none;
+            border-radius: 1rem;
+            box-shadow: var(--card-shadow);
+            padding: 1.5rem;
+            transition: transform 0.3s ease;
+        }
+
+        .kpi-card:hover {
+            transform: translateY(-5px);
+        }
+
+        .kpi-label {
+            color: var(--slate);
+            font-size: 0.875rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.025em;
+        }
+
+        .kpi-value {
+            font-size: 1.75rem;
+            font-weight: 700;
+            color: var(--navy);
+            margin: 0.5rem 0;
+        }
+
+        /* Charts */
+        .chart-container {
+            background: white;
+            border-radius: 1rem;
+            padding: 1.5rem;
+            box-shadow: var(--card-shadow);
+            height: 400px;
+        }
+
+        /* Table Style */
+        .table-section {
+            background: white;
+            border-radius: 1rem;
+            padding: 2rem;
+            box-shadow: var(--card-shadow);
+            margin-top: 2rem;
+        }
+
+        .table thead th {
+            background: #f1f5f9;
+            color: var(--slate);
+            font-weight: 600;
+            text-transform: uppercase;
+            font-size: 0.75rem;
+            border: none;
+        }
+
+        /* Utilities */
+        .badge-emerald {
+            background-color: rgba(16, 185, 129, 0.1);
+            color: var(--emerald);
+        }
+
+        #resultsArea {
+            display: none;
+            margin-top: 6rem;
+            padding-bottom: 4rem;
+        }
+
+        .btn-emerald {
+            background-color: var(--emerald);
+            color: white;
+            border: none;
+            font-weight: 600;
+            padding: 0.75rem 1.5rem;
+            border-radius: 0.5rem;
+        }
+
+        .btn-emerald:hover {
+            background-color: #059669;
+            color: white;
+        }
+
+        /* Message Box */
+        #statusMsg {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            z-index: 1000;
+            display: none;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Navbar -->
+    <nav class="navbar sticky-top">
+        <div class="container">
+            <a class="navbar-brand" href="#">
+                <i class="bi bi-graph-up-arrow text-emerald"></i>
+                DataVista <span class="text-slate fw-light">| BI Tools</span>
+            </a>
+            <div class="d-flex align-items-center gap-3">
+                <span id="fileNameDisplay" class="text-slate small d-none d-md-block">Esperando archivo...</span>
+                <button class="btn btn-emerald btn-sm" onclick="document.getElementById('fileInput').click()">
+                    Subir Nuevo
+                </button>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <header class="hero-section">
+        <div class="container">
+            <div class="row align-items-center">
+                <div class="col-lg-6 mb-5 mb-lg-0">
+                    <h1 class="display-4 fw-bold mb-3">Analiza tus datos en <span class="text-emerald">segundos</span>.</h1>
+                    <p class="lead opacity-75 mb-4">Dashboard profesional para visualizar archivos Excel y CSV sin base de datos ni servidores. Privacidad total: tus datos nunca salen de tu navegador.</p>
+                </div>
+                <div class="col-lg-6">
+                    <div class="dropzone-container" id="dropzone" onclick="document.getElementById('fileInput').click()">
+                        <input type="file" id="fileInput" hidden accept=".xlsx, .xls, .csv">
+                        <i class="bi bi-cloud-arrow-up dropzone-icon"></i>
+                        <h3 class="h5">Arrastra tu archivo aquí</h3>
+                        <p class="text-white-50">Soporta .XLSX, .XLS y .CSV</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Results Area -->
+    <main id="resultsArea" class="container">
+        <!-- KPI Ribbon -->
+        <div class="row g-4 mb-5">
+            <div class="col-md-3" data-aos="fade-up" data-aos-delay="100">
+                <div class="kpi-card">
+                    <div class="kpi-label">Registros Totales</div>
+                    <div class="kpi-value" id="kpi-total">0</div>
+                    <div class="small text-emerald"><i class="bi bi-check-circle"></i> Procesado</div>
+                </div>
+            </div>
+            <div class="col-md-3" data-aos="fade-up" data-aos-delay="200">
+                <div class="kpi-card">
+                    <div class="kpi-label">Promedio de Ventas</div>
+                    <div class="kpi-value" id="kpi-avg">0</div>
+                    <div class="small text-muted">Métrica numérica</div>
+                </div>
+            </div>
+            <div class="col-md-3" data-aos="fade-up" data-aos-delay="300">
+                <div class="kpi-card">
+                    <div class="kpi-label">Valor Máximo</div>
+                    <div class="kpi-value" id="kpi-max">0</div>
+                    <div class="small text-muted">Punto más alto</div>
+                </div>
+            </div>
+            <div class="col-md-3" data-aos="fade-up" data-aos-delay="400">
+                <div class="kpi-card">
+                    <div class="kpi-label">Volatilidad (Std Dev)</div>
+                    <div class="kpi-value" id="kpi-growth">0%</div>
+                    <div class="small text-muted">Variación detectada</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Charts Section -->
+        <div class="row g-4 mb-5">
+            <div class="col-lg-6" data-aos="fade-right">
+                <div class="chart-container">
+                    <h5 class="fw-bold mb-4">Distribución de Valores</h5>
+                    <canvas id="barChart"></canvas>
+                </div>
+            </div>
+            <div class="col-lg-6" data-aos="fade-left">
+                <div class="chart-container">
+                    <h5 class="fw-bold mb-4">Tendencia de Datos</h5>
+                    <canvas id="lineChart"></canvas>
+                </div>
+            </div>
+        </div>
+
+        <!-- Data Preview Table -->
+        <div class="table-section" data-aos="fade-up">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h5 class="fw-bold m-0">Previsualización (Primeros 10 registros)</h5>
+                <span class="badge badge-emerald py-2 px-3">Modo Lectura</span>
+            </div>
+            <div class="table-responsive">
+                <table class="table table-hover align-middle" id="previewTable">
+                    <thead>
+                        <tr id="tableHead"></tr>
+                    </thead>
+                    <tbody id="tableBody"></tbody>
+                </table>
+            </div>
+        </div>
+    </main>
+
+    <!-- Toast Notification -->
+    <div id="statusMsg" class="alert alert-dark border-0 shadow-lg text-white">
+        <span id="statusMsgText">Archivo procesado con éxito.</span>
+    </div>
+
+    <!-- Scripts -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdn.sheetjs.com/xlsx-0.20.0/package/dist/xlsx.full.min.js"></script>
+
+    <script>
+        // Inicializar Animaciones
+        AOS.init({
+            duration: 800,
+            once: true
+        });
+
+        // Variables Globales de Gráficos
+        let barChart, lineChart;
+        const emerald = '#10b981';
+        const navy = '#0f172a';
+
+        // Elementos DOM
+        const fileInput = document.getElementById('fileInput');
+        const dropzone = document.getElementById('dropzone');
+        const resultsArea = document.getElementById('resultsArea');
+        const statusMsg = document.getElementById('statusMsg');
+
+        // Eventos de Carga
+        fileInput.addEventListener('change', handleFileSelect);
+
+        // Drag & Drop
+        dropzone.ondragover = (e) => { e.preventDefault(); dropzone.style.borderColor = emerald; };
+        dropzone.ondragleave = (e) => { e.preventDefault(); dropzone.style.borderColor = 'rgba(255,255,255,0.2)'; };
+        dropzone.ondrop = (e) => {
+            e.preventDefault();
+            const files = e.dataTransfer.files;
+            if (files.length) handleFile(files[0]);
+        };
+
+        function handleFileSelect(e) {
+            const file = e.target.files[0];
+            if (file) handleFile(file);
+        }
+
+        function showMessage(msg, isError = false) {
+            const msgEl = document.getElementById('statusMsgText');
+            msgEl.innerText = msg;
+            statusMsg.className = isError ? 'alert alert-danger border-0 shadow-lg' : 'alert alert-dark border-0 shadow-lg text-white';
+            statusMsg.style.display = 'block';
+            setTimeout(() => { statusMsg.style.display = 'none'; }, 4000);
+        }
+
+        function handleFile(file) {
+            const reader = new FileReader();
+            
+            // Validar extensión
+            const ext = file.name.split('.').pop().toLowerCase();
+            if (!['xlsx', 'xls', 'csv'].includes(ext)) {
+                showMessage("Formato de archivo no soportado. Usa CSV o Excel.", true);
+                return;
+            }
+
+            document.getElementById('fileNameDisplay').innerText = file.name;
+            
+            reader.onload = (e) => {
+                try {
+                    const data = new Uint8Array(e.target.result);
+                    const workbook = XLSX.read(data, { type: 'array' });
+                    const firstSheetName = workbook.SheetNames[0];
+                    const worksheet = workbook.Sheets[firstSheetName];
+                    const jsonData = XLSX.utils.sheet_to_json(worksheet);
+
+                    if (jsonData.length === 0) {
+                        showMessage("El archivo parece estar vacío.", true);
+                        return;
+                    }
+
+                    processData(jsonData);
+                    resultsArea.style.display = 'block';
+                    window.scrollTo({ top: resultsArea.offsetTop - 100, behavior: 'smooth' });
+                    showMessage("Dashboard actualizado correctamente.");
+                    
+                } catch (err) {
+                    console.error(err);
+                    showMessage("Error al procesar el archivo.", true);
+                }
+            };
+            reader.readAsArrayBuffer(file);
+        }
+
+        function processData(data) {
+            // 1. Identificar columnas numéricas para KPIs
+            const keys = Object.keys(data[0]);
+            const numericKeys = keys.filter(key => typeof data[0][key] === 'number');
+            const targetKey = numericKeys.length > 0 ? numericKeys[0] : null;
+
+            // 2. Calcular KPIs
+            const totalRows = data.length;
+            let sum = 0, max = 0, values = [];
+
+            if (targetKey) {
+                data.forEach(row => {
+                    const val = parseFloat(row[targetKey]) || 0;
+                    sum += val;
+                    values.push(val);
+                    if (val > max) max = val;
+                });
+            }
+
+            const avg = targetKey ? (sum / totalRows).toFixed(2) : "N/A";
+            const stdDev = targetKey ? Math.sqrt(values.map(x => Math.pow(x - (sum/totalRows), 2)).reduce((a, b) => a + b) / totalRows).toFixed(2) : "0";
+
+            // 3. Actualizar UI
+            document.getElementById('kpi-total').innerText = totalRows.toLocaleString();
+            document.getElementById('kpi-avg').innerText = targetKey ? `$${parseFloat(avg).toLocaleString()}` : "N/A";
+            document.getElementById('kpi-max').innerText = targetKey ? `$${max.toLocaleString()}` : "N/A";
+            document.getElementById('kpi-growth').innerText = `${stdDev}%`;
+
+            // 4. Actualizar Tabla
+            updateTable(data.slice(0, 10), keys);
+
+            // 5. Actualizar Gráficos
+            updateCharts(data, targetKey, keys[0]);
+        }
+
+        function updateTable(subset, keys) {
+            const head = document.getElementById('tableHead');
+            const body = document.getElementById('tableBody');
+            
+            head.innerHTML = keys.map(k => `<th>${k}</th>`).join('');
+            body.innerHTML = subset.map(row => {
+                return `<tr>${keys.map(k => `<td>${row[k] !== undefined ? row[k] : ''}</td>`).join('')}</tr>`;
+            }).join('');
+        }
+
+        function updateCharts(data, numericKey, labelKey) {
+            const labels = data.slice(0, 15).map(row => row[labelKey] || 'Item');
+            const values = data.slice(0, 15).map(row => row[numericKey] || 0);
+
+            // Destruir existentes para evitar solapamiento
+            if (barChart) barChart.destroy();
+            if (lineChart) lineChart.destroy();
+
+            const ctxBar = document.getElementById('barChart').getContext('2d');
+            const ctxLine = document.getElementById('lineChart').getContext('2d');
+
+            const gradient = ctxBar.createLinearGradient(0, 0, 0, 400);
+            gradient.addColorStop(0, emerald);
+            gradient.addColorStop(1, '#6ee7b7');
+
+            barChart = new Chart(ctxBar, {
+                type: 'bar',
+                data: {
+                    labels: labels,
+                    datasets: [{
+                        label: numericKey || 'Conteo',
+                        data: values,
+                        backgroundColor: gradient,
+                        borderRadius: 8,
+                        borderSkipped: false
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: { legend: { display: false } },
+                    scales: {
+                        y: { beginAtZero: true, grid: { display: false } },
+                        x: { grid: { display: false } }
+                    }
+                }
+            });
+
+            lineChart = new Chart(ctxLine, {
+                type: 'line',
+                data: {
+                    labels: labels,
+                    datasets: [{
+                        label: 'Tendencia',
+                        data: values,
+                        borderColor: navy,
+                        backgroundColor: 'rgba(15, 23, 42, 0.05)',
+                        fill: true,
+                        tension: 0.4,
+                        pointBackgroundColor: emerald,
+                        pointBorderColor: 'white',
+                        pointBorderWidth: 2,
+                        pointRadius: 5
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: { legend: { display: false } },
+                    scales: {
+                        y: { grid: { borderDash: [5, 5] } },
+                        x: { grid: { display: false } }
+                    }
+                }
+            });
+        }
+    </script>
+</body>
+</html>
